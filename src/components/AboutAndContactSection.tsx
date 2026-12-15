@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Copy,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
 import {
   IDENTITY,
   VERIFIED_STACK,
@@ -132,16 +139,27 @@ export function AboutAndContactSection({
             Have something interesting in mind? Let&apos;s talk.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3.5 sm:gap-6">
+          <div className="mt-9 flex flex-wrap items-center gap-3.5 sm:gap-5">
             <Magnet padding={36} strength={5}>
               <a
-                href={`mailto:${IDENTITY.email}`}
+                href={IDENTITY.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#111111] px-6 py-3 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#F4F2ED] hover:bg-black/80 transition-colors"
               >
-                <span>Say Hello</span>
-                <ArrowRight className="h-4 w-4" />
+                <MessageCircle className="h-4 w-4" />
+                <span>WhatsApp</span>
+                <ArrowUpRight className="h-4 w-4" />
               </a>
             </Magnet>
+
+            <a
+              href={IDENTITY.phoneHref}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-black/20 px-4 py-2.5 font-sans text-[13.5px] font-semibold tracking-[-0.01em] text-[#111111] hover:border-black transition-colors"
+            >
+              <Phone className="h-4 w-4 opacity-75" />
+              <span>Call {IDENTITY.phone}</span>
+            </a>
 
             <button
               type="button"
@@ -157,6 +175,14 @@ export function AboutAndContactSection({
             </button>
 
             <div className="flex basis-full sm:basis-auto items-center gap-6 pt-1 sm:pt-0">
+              <a
+                href={`mailto:${IDENTITY.email}`}
+                className="inline-flex min-h-[44px] items-center gap-1 font-sans text-[14px] font-semibold tracking-[-0.01em] text-[#111111] hover:opacity-65 transition-opacity"
+              >
+                <span>Email</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+
               <a
                 href={IDENTITY.github}
                 target="_blank"
@@ -185,7 +211,21 @@ export function AboutAndContactSection({
       <footer className="border-t border-black/[0.14] bg-[#ECE9E1] px-5 sm:px-8 md:px-10 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))]">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans text-[13px] font-medium tracking-[-0.01em] text-[#48484a]">
           <p>{IDENTITY.footerNote}</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
+            <a
+              href={IDENTITY.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#111111] transition-colors"
+            >
+              WhatsApp
+            </a>
+            <a
+              href={IDENTITY.phoneHref}
+              className="hover:text-[#111111] transition-colors"
+            >
+              Call
+            </a>
             <a
               href={IDENTITY.github}
               target="_blank"

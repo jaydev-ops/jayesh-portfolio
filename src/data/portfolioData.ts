@@ -116,6 +116,10 @@ export const IDENTITY = {
   role: 'Computer Engineering Student · Independent Developer',
   location: 'Mumbai, India',
   email: 'yadavjayesh029@gmail.com',
+  phone: '+91 9151686101',
+  phoneHref: 'tel:+919151686101',
+  whatsappHref:
+    "https://wa.me/919151686101?text=Hi%20Jayesh%2C%20I'm%20reaching%20out%20to%20discuss%20my%20requirements.",
   github: 'https://github.com/jaydev-ops',
   linkedin: 'https://www.linkedin.com/in/jayeshewww/',
   heroLine1: 'BUILDING',

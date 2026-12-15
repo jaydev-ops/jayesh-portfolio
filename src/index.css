@@ -71,16 +71,21 @@
   text-transform: uppercase;
 }
 
-/* Chapter 03 Crisp B&W Photography warming to colour on hover */
+/* Chapter 03 Editorial Photography: full color on mobile/touch; crisp B&W warming to color on desktop hover */
 .editorial-bw-img {
-  filter: grayscale(100%) contrast(1.08);
   transition:
     filter 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.group:hover .editorial-bw-img {
-  filter: grayscale(0%) contrast(1.02);
+@media (min-width: 1024px) and (hover: hover) {
+  .editorial-bw-img {
+    filter: grayscale(100%) contrast(1.08);
+  }
+
+  .group:hover .editorial-bw-img {
+    filter: grayscale(0%) contrast(1.02);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

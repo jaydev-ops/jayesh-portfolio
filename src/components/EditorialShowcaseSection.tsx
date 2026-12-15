@@ -46,6 +46,36 @@ export function EditorialShowcaseSection({
   const mobileTweensRef = useRef<(gsap.core.Tween | null)[]>([]);
   const [hovered, setHovered] = useState<PortfolioProject | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [heldTileKey, setHeldTileKey] = useState<string | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const holdTriggeredRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (holdTimerRef.current !== null) {
+        window.clearTimeout(holdTimerRef.current);
+      }
+    };
+  }, []);
+
+  const startTileHold = (tileKey: string) => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+    }
+    holdTriggeredRef.current = false;
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTriggeredRef.current = true;
+      setHeldTileKey(tileKey);
+    }, 250);
+  };
+
+  const endTileHold = () => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    setHeldTileKey(null);
+  };
 
   const projectMap = useMemo(() => {
     const m = new Map<string, PortfolioProject>();
@@ -151,17 +181,34 @@ export function EditorialShowcaseSection({
     const project = projectMap.get(tile.projectId);
     if (!project) return null;
 
+    const tileKey = `${tile.id}${isDuplicate ? "-dup" : ""}`;
+    const isHeld = heldTileKey === tileKey;
+
     return (
       <button
-        key={`${tile.id}${isDuplicate ? "-dup" : ""}`}
+        key={tileKey}
         type="button"
         tabIndex={isDuplicate ? -1 : undefined}
         aria-hidden={isDuplicate || undefined}
-        onClick={() => onSelectProject(project)}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse") startTileHold(tileKey);
+        }}
+        onPointerUp={endTileHold}
+        onPointerCancel={endTileHold}
+        onPointerLeave={endTileHold}
+        onClick={() => {
+          if (holdTriggeredRef.current) {
+            holdTriggeredRef.current = false;
+            return;
+          }
+          onSelectProject(project);
+        }}
         onMouseEnter={() => setHovered(project)}
         onMouseLeave={() => setHovered(null)}
         aria-label={`Read notes for ${project.title}`}
-        className={`group relative block w-full shrink-0 overflow-hidden rounded-[16px] border border-black/[0.08] bg-[#161616] text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#111111] ${tile.heightClass}`}
+        className={`group relative block w-full shrink-0 overflow-hidden rounded-[16px] border border-black/[0.08] bg-[#161616] text-left cursor-pointer transition-transform duration-300 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#111111] ${
+          isHeld ? "scale-[1.04] z-10 shadow-[0_14px_30px_rgba(0,0,0,0.22)]" : ""
+        } ${tile.heightClass}`}
       >
         {project.portrait ? (
           <div className="flex h-full w-full items-center justify-center bg-[#181818] p-3">
@@ -170,7 +217,9 @@ export function EditorialShowcaseSection({
               alt={`${project.title} — ${project.category}`}
               loading="lazy"
               decoding="async"
-              className="editorial-bw-img h-full w-auto rounded-[10px] object-contain group-hover:scale-[1.03]"
+              className={`editorial-bw-img h-full w-auto rounded-[10px] object-contain group-hover:scale-[1.03] ${
+                isHeld ? "scale-[1.06]" : ""
+              }`}
             />
           </div>
         ) : (
@@ -179,7 +228,9 @@ export function EditorialShowcaseSection({
             alt={`${project.title} — ${project.category}`}
             loading="lazy"
             decoding="async"
-            className="editorial-bw-img h-full w-full object-cover object-top group-hover:scale-[1.03]"
+            className={`editorial-bw-img h-full w-full object-cover object-top group-hover:scale-[1.03] ${
+              isHeld ? "scale-[1.06]" : ""
+            }`}
           />
         )}
 

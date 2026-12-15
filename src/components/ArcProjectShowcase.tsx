@@ -299,9 +299,9 @@ export function ArcProjectShowcase({
 
       // 1. Update curved typography geometry for every title
       const angleStepRad = isHorizontal
-        ? Math.max(0.14, curve * 0.56)
+        ? Math.max(0.11, curve * 0.44)
         : Math.max(0.08, curve * 0.44);
-      const horizStepPx = Math.max(175, Math.min(220, containerWidth * 0.52));
+      const horizStepPx = Math.max(250, Math.min(310, containerWidth * 0.74));
       const vertStepPx = containerWidth >= 1024 ? Math.max(spacing, 96) : spacing;
       const stepPx = isHorizontal ? horizStepPx : vertStepPx;
       const arcRadius = stepPx / angleStepRad;
@@ -864,7 +864,7 @@ export function ArcProjectShowcase({
                     className="inline-block cursor-pointer whitespace-nowrap font-hero tracking-[-0.03em] leading-[1.1]"
                     style={{
                       fontSize: isHorizontal
-                        ? `${Math.round(fontSize * 0.88)}px`
+                        ? `${Math.round(fontSize * 0.76)}px`
                         : `${desktopFontSize}px`,
                       fontWeight,
                       color: isCurrent ? activeColor : textColor,

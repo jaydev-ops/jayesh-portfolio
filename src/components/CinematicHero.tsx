@@ -14,6 +14,7 @@ import { Magnet } from "./reactbits/Magnet";
 import { HeroCharacterWithEyes } from "./HeroCharacterWithEyes";
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export interface CinematicHeroProps {
   onJumpToWork: () => void;
@@ -54,6 +55,8 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
   }, [reducedMotion, rawPx, rawPy]);
 
   // GSAP ScrollTrigger scrubbed transition: Red Hero -> Dark Manifesto (#080808)
+  // Scoped strictly to md+ (>= 768px) via gsap.matchMedia so iOS/Android mobile scrolls natively at 60/120fps
+  // with zero pin jitter, zero character resize drag, and identical smoothness scrolling forward or backward.
   useEffect(() => {
     if (reducedMotion) return;
     const stage = stageRef.current;
@@ -66,7 +69,8 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
       return;
     }
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 768px)", () => {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: stage,
@@ -108,9 +112,9 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
         { y: 0, opacity: 1, scale: 1, ease: "power2.out" },
         0.1,
       );
-    }, stage);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [reducedMotion]);
 
   return (
@@ -121,11 +125,11 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
     >
       <div
         ref={stageRef}
-        className={`relative w-full ${reducedMotion ? "" : "h-[195vh]"}`}
+        className={`relative w-full ${reducedMotion ? "" : "md:h-[195vh]"}`}
       >
         <div
           className={`${
-            reducedMotion ? "relative" : "sticky top-0 h-[100dvh] md:h-screen"
+            reducedMotion ? "relative" : "relative md:sticky md:top-0 md:h-screen"
           } w-full overflow-hidden bg-[#080808]`}
         >
           {/* FRONT CURTAIN (z-20): Full-Viewport Studio-Red Interactive Hero */}
@@ -133,8 +137,8 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
             ref={redCurtainRef}
             className={`${
               reducedMotion
-                ? "relative min-h-[100dvh] md:min-h-screen"
-                : "absolute inset-0 h-[100dvh] md:h-screen md:min-h-[640px]"
+                ? "relative min-h-[100svh] md:min-h-screen"
+                : "relative min-h-[100svh] md:absolute md:inset-0 md:h-screen md:min-h-[640px]"
             } z-20 flex w-full flex-col justify-between overflow-hidden bg-[#F32316] pt-[calc(4.5rem+env(safe-area-inset-top))] sm:pt-20 text-white will-change-transform`}
             style={{
               transformOrigin: "center top",
@@ -191,7 +195,7 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
             <div className="pointer-events-none absolute inset-x-0 top-[72px] bottom-[-14px] z-10 flex items-end justify-end overflow-hidden md:hidden">
               <HeroCharacterWithEyes
                 reducedMotion={reducedMotion}
-                className="mr-[-14%] sm:mr-[-4%] h-[76dvh] min-h-[420px] max-h-[650px] shrink-0"
+                className="mr-[-14%] sm:mr-[-4%] h-[74svh] min-h-[420px] max-h-[640px] shrink-0"
               />
             </div>
 
@@ -257,7 +261,9 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
           {/* REVEALED UNDERNEATH (z-10): Dark Chapter 02 Transition Statement */}
           <div
             className={`${
-              reducedMotion ? "relative min-h-[75vh] py-20" : "absolute inset-0"
+              reducedMotion
+                ? "relative min-h-[75vh] py-20"
+                : "relative min-h-[68svh] py-24 md:absolute md:inset-0 md:min-h-0 md:py-0"
             } z-10 flex w-full flex-col items-center justify-center bg-[#080808] px-6 sm:px-10 text-center text-[#f4f4f2]`}
           >
             <div

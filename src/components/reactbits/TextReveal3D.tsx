@@ -316,6 +316,7 @@ export function TextReveal3D({
         renderFrame();
       });
     } else if (wrapper) {
+      const isMobile = window.innerWidth < 768;
       ctx = gsap.context(() => {
         const proxy = { p: 0 };
         gsap.to(proxy, {
@@ -325,7 +326,9 @@ export function TextReveal3D({
             trigger: wrapper,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: scrubSmoothing,
+            // Direct 1:1 native touch tracking on mobile so scrolling forward & backward never feels laggy/rigid;
+            // keep exact scrubSmoothing (1.0s) on desktop.
+            scrub: isMobile ? true : scrubSmoothing,
             invalidateOnRefresh: true,
             onRefresh: () => {
               measureGeometry();
@@ -415,7 +418,7 @@ export function TextReveal3D({
       id={embedded ? id : undefined}
       ref={stageRef}
       className={`${
-        embedded ? 'relative h-full' : 'sticky top-0 h-[100dvh] md:h-screen'
+        embedded ? 'relative h-full' : 'sticky top-0 h-[100svh] md:h-screen'
       } flex w-full items-center justify-center overflow-hidden bg-[#080808]`}
       style={{
         perspective: `${perspective}px`,

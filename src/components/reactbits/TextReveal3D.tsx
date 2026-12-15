@@ -127,13 +127,13 @@ export function TextReveal3D({
         ? sampleEl.getBoundingClientRect().height || computedFontPx * lineHeight
         : computedFontPx * lineHeight;
 
-      // Keep the cylinder radius tightly proportional to wordHeight on narrow mobile screens
-      // so the 3D drum spacing & curvature feel identical to desktop (desktop ~99px * 3.65 = 361px ≈ stageHeight * 0.40).
-      const proportionalRadius = Math.max(135, wordHeight * 3.65);
-      const radius = Math.min(
-        Math.max(150, stageHeight * radiusOffset),
-        proportionalRadius
-      );
+      // Preserve exact original desktop radius (>= 768px); on narrow mobile screens (< 768px),
+      // scale cylinder radius proportionally to wordHeight so the drum feels identical to desktop.
+      const baseRadius = Math.max(150, stageHeight * radiusOffset);
+      const isMobile = window.innerWidth < 768;
+      const radius = isMobile
+        ? Math.min(baseRadius, Math.max(155, wordHeight * 3.85))
+        : baseRadius;
       // Auto-gap computes exact angular spacing so words wrap evenly around the cylinder
       const stepDeg = autoGap
         ? Math.max(
@@ -222,6 +222,16 @@ export function TextReveal3D({
 
     measureGeometry();
     renderFrame();
+
+    // Re-measure once web fonts finish loading so wordHeight is never computed against fallback metrics
+    let cancelled = false;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        measureGeometry();
+        renderFrame();
+      });
+    }
 
     // Interactive word lift loop (runs only while pointer moves or settles)
     let rafId = 0;
@@ -331,6 +341,7 @@ export function TextReveal3D({
     }
 
     return () => {
+      cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
       stage.removeEventListener('pointermove', onPointerMove);
       stage.removeEventListener('pointerleave', onPointerLeave);

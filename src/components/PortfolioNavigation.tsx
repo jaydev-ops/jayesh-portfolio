@@ -23,7 +23,16 @@ export function PortfolioNavigation({
   onNavigateRoute,
 }: PortfolioNavigationProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
   const reducedMotion = Boolean(useReducedMotion());
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Lock background scroll & close mobile drawer on Escape
   useEffect(() => {
@@ -46,12 +55,12 @@ export function PortfolioNavigation({
 
   const surfaceClass =
     route === 'experiments'
-      ? 'bg-[#0b0b0c]/85 border-b border-white/10 text-[#f4f4f2]'
+      ? 'bg-[#0b0b0c]/95 md:bg-[#0b0b0c]/85 border-b border-white/10 text-[#f4f4f2]'
       : theme === 'red'
-      ? 'bg-[#F32316]/82 border-b border-white/20 text-white'
+      ? 'bg-[#F32316]/96 md:bg-[#F32316]/82 border-b border-white/20 text-white'
       : theme === 'dark'
-      ? 'bg-[#080808]/85 border-b border-white/10 text-[#f4f4f2]'
-      : 'bg-[#F4F2ED]/86 border border-black/[0.12] text-[#111111] shadow-[0_14px_38px_rgba(17,17,17,0.11),0_2px_8px_rgba(17,17,17,0.05)]';
+      ? 'bg-[#080808]/95 md:bg-[#080808]/85 border-b border-white/10 text-[#f4f4f2]'
+      : 'bg-[#F4F2ED]/92 md:bg-[#F4F2ED]/86 border border-black/[0.12] text-[#111111] shadow-[0_14px_38px_rgba(17,17,17,0.11),0_2px_8px_rgba(17,17,17,0.05)]';
 
   const linkClass = isLight
     ? 'text-[#4A4843] hover:text-[#111111] hover:bg-black/[0.05]'
@@ -88,14 +97,14 @@ export function PortfolioNavigation({
       </AnimatePresence>
       {/* Fluidly morphing navbar: Full-width docked bar <-> Centered floating capsule */}
       <motion.div
-        layout
+        layout={isDesktop}
         transition={transition}
         style={{ borderRadius: isFloating ? 9999 : 0 }}
-        className={`pointer-events-auto backdrop-blur-xl transition-colors duration-500 ${surfaceClass} ${
+        className={`pointer-events-auto transition-[width,max-width,margin-top,border-radius,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isFloating
-            ? 'mt-3.5 sm:mt-4 w-[calc(100%-24px)] sm:w-[92vw] max-w-[690px]'
-            : 'mt-0 w-full max-w-none'
-        }`}
+            ? 'backdrop-blur-md md:backdrop-blur-xl mt-3.5 sm:mt-4 w-[calc(100%-24px)] sm:w-[92vw] max-w-[690px]'
+            : 'md:backdrop-blur-xl mt-0 w-full max-w-none'
+        } ${surfaceClass}`}
       >
         <div
           className={`mx-auto flex w-full items-center justify-between gap-3 transition-[padding] duration-500 ${
@@ -106,7 +115,7 @@ export function PortfolioNavigation({
         >
           {/* Left Identity & Chapter Status */}
           <motion.div
-            layout="position"
+            layout={isDesktop ? 'position' : false}
             transition={transition}
             className="flex items-center gap-3 sm:gap-3.5 min-w-0"
           >
@@ -245,7 +254,7 @@ export function PortfolioNavigation({
 
           {/* Mobile Menu Trigger */}
           <motion.button
-            layout="position"
+            layout={isDesktop ? 'position' : false}
             transition={transition}
             type="button"
             onClick={() => setMobileOpen((o) => !o)}

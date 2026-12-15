@@ -204,7 +204,7 @@ export function HeroCharacterWithEyes({
           triggerBlink();
         }
       }}
-      className={`pointer-events-auto relative aspect-[1080/1736] cursor-pointer select-none focus:outline-none ${className}`}
+      className={`pointer-events-auto relative aspect-[1080/1736] cursor-pointer select-none touch-pan-y [-webkit-tap-highlight-color:transparent] focus:outline-none ${className}`}
     >
       <picture className="block h-full w-full">
         <source
@@ -219,7 +219,7 @@ export function HeroCharacterWithEyes({
           fetchPriority="high"
           decoding="async"
           draggable={false}
-          className="block h-full w-full object-contain drop-shadow-[0_28px_46px_rgba(65,5,0,0.34)]"
+          className="block h-full w-full object-contain md:drop-shadow-[0_28px_46px_rgba(65,5,0,0.34)]"
         />
       </picture>
 

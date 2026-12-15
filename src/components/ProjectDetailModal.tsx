@@ -60,7 +60,7 @@ export function ProjectDetailModal({
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[90dvh] overflow-y-auto rounded-[18px] border border-black/15 bg-[#F4F2ED] p-5 sm:p-8 text-[#111111] shadow-2xl"
+            className="w-full max-w-4xl max-h-[90svh] overflow-y-auto overscroll-contain rounded-[18px] border border-black/15 bg-[#F4F2ED] p-5 sm:p-8 text-[#111111] shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-4 border-b border-black/15 pb-5">

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import {
   EDITORIAL_COLUMNS,
   FEATURED_PROJECTS,
+  MOBILE_PROJECT_IMAGE_MAP,
   PROCESS_STEPS,
   type EditorialTile,
   type PortfolioProject,
@@ -92,8 +93,11 @@ export function EditorialShowcaseSection({
   }, []);
 
   // Continuous, seamless vertical auto-scroll per column (opposing directions & speeds)
+  // Uses gsap.matchMedia so only visible breakpoint tracks animate, and pauses completely when offscreen via IntersectionObserver.
   useEffect(() => {
     if (reducedMotion) return;
+
+    let inView = false;
 
     const buildTracks = (
       configs: typeof DESKTOP_TRACK_CONFIG | typeof MOBILE_TRACK_CONFIG,
@@ -112,25 +116,67 @@ export function EditorialShowcaseSection({
             duration: cfg.duration,
             ease: "none",
             repeat: -1,
+            paused: !inView,
           },
         );
         tween.progress(cfg.startProgress);
         return tween;
       });
 
-    const ctx = gsap.context(() => {
+    const syncPlayback = (visible: boolean) => {
+      inView = visible;
+      const allTweens = [
+        ...desktopTweensRef.current,
+        ...mobileTweensRef.current,
+      ];
+      allTweens.forEach((tw) => {
+        if (!tw) return;
+        if (visible) {
+          tw.resume();
+        } else {
+          tw.pause();
+        }
+      });
+    };
+
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px)", () => {
       desktopTweensRef.current = buildTracks(
         DESKTOP_TRACK_CONFIG,
         desktopTrackRefs.current,
       );
+      return () => {
+        desktopTweensRef.current = [];
+      };
+    });
+
+    mm.add("(max-width: 1023px)", () => {
       mobileTweensRef.current = buildTracks(
         MOBILE_TRACK_CONFIG,
         mobileTrackRefs.current,
       );
-    }, sectionRef);
+      return () => {
+        mobileTweensRef.current = [];
+      };
+    });
+
+    const el = sectionRef.current;
+    let io: IntersectionObserver | null = null;
+    if (el && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          syncPlayback(entries.some((e) => e.isIntersecting));
+        },
+        { rootMargin: "240px 0px" },
+      );
+      io.observe(el);
+    } else {
+      syncPlayback(true);
+    }
 
     return () => {
-      ctx.revert();
+      io?.disconnect();
+      mm.revert();
       desktopTweensRef.current = [];
       mobileTweensRef.current = [];
     };
@@ -212,26 +258,44 @@ export function EditorialShowcaseSection({
       >
         {project.portrait ? (
           <div className="flex h-full w-full items-center justify-center bg-[#181818] p-3">
+            <picture className="flex h-full w-full items-center justify-center">
+              {MOBILE_PROJECT_IMAGE_MAP[project.id] && (
+                <source
+                  media="(max-width: 1023px)"
+                  srcSet={resolveAssetUrl(MOBILE_PROJECT_IMAGE_MAP[project.id])}
+                  type="image/webp"
+                />
+              )}
+              <img
+                src={resolveAssetUrl(project.image)}
+                alt={`${project.title} — ${project.category}`}
+                loading="lazy"
+                decoding="async"
+                className={`editorial-bw-img h-full w-auto rounded-[10px] object-contain group-hover:scale-[1.03] ${
+                  isHeld ? "scale-[1.06]" : ""
+                }`}
+              />
+            </picture>
+          </div>
+        ) : (
+          <picture className="block h-full w-full">
+            {MOBILE_PROJECT_IMAGE_MAP[project.id] && (
+              <source
+                media="(max-width: 1023px)"
+                srcSet={resolveAssetUrl(MOBILE_PROJECT_IMAGE_MAP[project.id])}
+                type="image/webp"
+              />
+            )}
             <img
               src={resolveAssetUrl(project.image)}
               alt={`${project.title} — ${project.category}`}
               loading="lazy"
               decoding="async"
-              className={`editorial-bw-img h-full w-auto rounded-[10px] object-contain group-hover:scale-[1.03] ${
+              className={`editorial-bw-img h-full w-full object-cover object-top group-hover:scale-[1.03] ${
                 isHeld ? "scale-[1.06]" : ""
               }`}
             />
-          </div>
-        ) : (
-          <img
-            src={resolveAssetUrl(project.image)}
-            alt={`${project.title} — ${project.category}`}
-            loading="lazy"
-            decoding="async"
-            className={`editorial-bw-img h-full w-full object-cover object-top group-hover:scale-[1.03] ${
-              isHeld ? "scale-[1.06]" : ""
-            }`}
-          />
+          </picture>
         )}
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">

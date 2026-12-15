@@ -387,7 +387,7 @@ const ARC_ORDER = [
   'solace-offline',
 ];
 
-const MOBILE_PROJECT_IMAGE_MAP: Record<string, string> = {
+export const MOBILE_PROJECT_IMAGE_MAP: Record<string, string> = {
   siwi: '/assets/mobile/siwi-home-mobile.webp',
   'pitch-proxy': '/assets/mobile/pitchproxy-mobile.webp',
   cloudstream: '/assets/mobile/cloudstream-mobile.webp',

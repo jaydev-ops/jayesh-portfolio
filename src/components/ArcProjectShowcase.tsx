@@ -98,6 +98,7 @@ export function ArcProjectShowcase({
     initialProjectId ? items.findIndex((it) => it.id === initialProjectId) : 0
   );
 
+  const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const previewCardRef = useRef<HTMLAnchorElement>(null);
   const listAreaRef = useRef<HTMLDivElement>(null);
@@ -132,6 +133,8 @@ export function ArcProjectShowcase({
     dragging: false,
     pointerId: -1,
     dragStartAxis: 0,
+    dragStartCross: 0,
+    dragLock: 'none' as 'none' | 'pending' | 'active',
     dragStartPos: initialIdx,
     lastAxis: 0,
     lastTime: 0,
@@ -181,7 +184,13 @@ export function ArcProjectShowcase({
       }
     };
 
-    const onWinResize = () => setViewportHeight(window.innerHeight || 900);
+    let lastWinWidth = window.innerWidth;
+    const onWinResize = () => {
+      // Ignore mobile Safari toolbar show/hide height-only resizes to prevent mid-scroll re-renders
+      if (window.innerWidth < 768 && window.innerWidth === lastWinWidth) return;
+      lastWinWidth = window.innerWidth;
+      setViewportHeight(window.innerHeight || 900);
+    };
     window.addEventListener('resize', onWinResize, { passive: true });
 
     updateLayout(el.clientWidth || window.innerWidth);
@@ -239,11 +248,20 @@ export function ArcProjectShowcase({
   );
 
   // Main 60/120fps physics, circular arc positioning, autoplay sweep & scrubbable blur renderer
+  // Pauses completely via IntersectionObserver when offscreen so Hero/3D Roller/Editorial scroll at native 60/120fps on iOS Safari.
   useEffect(() => {
     let rafId = 0;
+    let isInView = true;
     let lastFrameTime = performance.now();
+    let lastMorphW = '';
+    let lastMorphH = '';
+    let lastImgStateKey = '';
+    let lastActiveFillKey = '';
 
     const applyFrame = (now: number) => {
+      rafId = 0;
+      if (!isInView) return;
+
       const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
 
@@ -306,12 +324,16 @@ export function ArcProjectShowcase({
       const stepPx = isHorizontal ? horizStepPx : vertStepPx;
       const arcRadius = stepPx / angleStepRad;
 
-      // Autoplay sweep progress on active word (sweeps #B19EEF across #737373; full #B19EEF when hovered/paused)
+      // Autoplay sweep progress on active word (sweeps activeColor across textColor; full activeColor when hovered/paused)
       const autoplayProgress =
         interval > 0 ? Math.min(1, st.autoplayElapsed / interval) : 1;
       const activeFillPct = isPaused
         ? 100
         : Math.min(100, 14 + autoplayProgress * 86);
+      const fillRounded = Math.round(activeFillPct * 2) / 2;
+      const fillKey = `${nearestIdx}:${fillRounded.toFixed(1)}`;
+      const fillChanged = fillKey !== lastActiveFillKey;
+      if (fillChanged) lastActiveFillKey = fillKey;
 
       for (let i = 0; i < total; i++) {
         const btn = itemRefs.current[i];
@@ -323,10 +345,12 @@ export function ArcProjectShowcase({
         const absD = Math.abs(d);
 
         if (absD > visible + 0.55) {
-          btn.style.opacity = '0';
-          btn.style.visibility = 'hidden';
-          titleEl.style.pointerEvents = 'none';
-          if (subEl) subEl.style.pointerEvents = 'none';
+          if (btn.style.visibility !== 'hidden') {
+            btn.style.opacity = '0';
+            btn.style.visibility = 'hidden';
+            titleEl.style.pointerEvents = 'none';
+            if (subEl) subEl.style.pointerEvents = 'none';
+          }
           continue;
         }
 
@@ -362,19 +386,24 @@ export function ArcProjectShowcase({
         btn.style.visibility = itemOpacity > 0.01 ? 'visible' : 'hidden';
         btn.style.opacity = itemOpacity.toFixed(4);
         btn.style.zIndex = String(Math.round(30 - absD * 6));
-        btn.style.filter =
-          itemBlurPx > 0.05 ? `blur(${itemBlurPx.toFixed(2)}px)` : 'none';
+        if (itemBlurPx > 0.05) {
+          btn.style.filter = `blur(${itemBlurPx.toFixed(2)}px)`;
+        } else if (btn.style.filter) {
+          btn.style.filter = '';
+        }
         titleEl.style.pointerEvents = itemOpacity > 0.12 ? 'auto' : 'none';
 
-        // Active #B19EEF highlight (progressive sweep during autoplay, solid #B19EEF when paused/hovered)
+        // Active highlight (progressive sweep during autoplay, solid activeColor when paused/hovered)
         const isCurrentActive = absD < 0.42;
         if (isCurrentActive) {
-          const fill = activeFillPct.toFixed(1);
-          titleEl.style.backgroundImage = `linear-gradient(90deg, ${activeColor} 0%, ${activeColor} ${fill}%, ${textColor} ${fill}%, ${textColor} 100%)`;
-          titleEl.style.webkitBackgroundClip = 'text';
-          titleEl.style.backgroundClip = 'text';
-          titleEl.style.color = 'transparent';
-        } else {
+          if (fillChanged || titleEl.style.color !== 'transparent') {
+            const fill = fillRounded.toFixed(1);
+            titleEl.style.backgroundImage = `linear-gradient(90deg, ${activeColor} 0%, ${activeColor} ${fill}%, ${textColor} ${fill}%, ${textColor} 100%)`;
+            titleEl.style.webkitBackgroundClip = 'text';
+            titleEl.style.backgroundClip = 'text';
+            titleEl.style.color = 'transparent';
+          }
+        } else if (titleEl.style.color !== textColor) {
           titleEl.style.backgroundImage = 'none';
           titleEl.style.webkitBackgroundClip = '';
           titleEl.style.backgroundClip = '';
@@ -425,57 +454,111 @@ export function ArcProjectShowcase({
       const fromDim = fitBox(ratiosRef.current[fromIdx]);
       const toDim = fitBox(ratiosRef.current[toIdx]);
       const smoothFrac = frac * frac * (3 - 2 * frac);
-      const morphW = fromDim.w + (toDim.w - fromDim.w) * smoothFrac;
-      const morphH = fromDim.h + (toDim.h - fromDim.h) * smoothFrac;
+      const morphW = `${(fromDim.w + (toDim.w - fromDim.w) * smoothFrac).toFixed(1)}px`;
+      const morphH = `${(fromDim.h + (toDim.h - fromDim.h) * smoothFrac).toFixed(1)}px`;
 
+      // Only touch layout styles when dimensions actually change (avoids 120fps layout invalidation on Safari)
       if (previewCardRef.current) {
-        previewCardRef.current.style.width = `${morphW.toFixed(1)}px`;
-        previewCardRef.current.style.height = `${morphH.toFixed(1)}px`;
-      }
-
-      // Peak blur = imageBlur (18px) at frac = 0.5, 0px at frac = 0 or 1
-      const midpointBlur = reducedMotion
-        ? 0
-        : Math.sin(frac * Math.PI) * imageBlur;
-
-      for (let i = 0; i < total; i++) {
-        const img = imgLayerRefs.current[i];
-        if (!img) continue;
-
-        if (frac < 0.002) {
-          if (i === fromIdx) {
-            img.style.opacity = '1';
-            img.style.filter = 'blur(0px)';
-            img.style.transform = 'scale(1)';
-            img.style.zIndex = '2';
-          } else {
-            img.style.opacity = '0';
-            img.style.filter = 'blur(0px)';
-            img.style.transform = 'scale(1.03)';
-            img.style.zIndex = '0';
-          }
-        } else if (i === fromIdx) {
-          img.style.opacity = (1 - frac).toFixed(4);
-          img.style.filter = `blur(${midpointBlur.toFixed(2)}px)`;
-          img.style.transform = `scale(${(1 + frac * 0.035).toFixed(4)})`;
-          img.style.zIndex = '1';
-        } else if (i === toIdx) {
-          img.style.opacity = frac.toFixed(4);
-          img.style.filter = `blur(${midpointBlur.toFixed(2)}px)`;
-          img.style.transform = `scale(${(1.035 - frac * 0.035).toFixed(4)})`;
-          img.style.zIndex = '2';
-        } else {
-          img.style.opacity = '0';
-          img.style.filter = 'blur(0px)';
-          img.style.zIndex = '0';
+        if (morphW !== lastMorphW) {
+          previewCardRef.current.style.width = morphW;
+          lastMorphW = morphW;
+        }
+        if (morphH !== lastMorphH) {
+          previewCardRef.current.style.height = morphH;
+          lastMorphH = morphH;
         }
       }
 
-      rafId = requestAnimationFrame(applyFrame);
+      // Peak blur = imageBlur (18px) at frac = 0.5, 0px (cleared) when settled
+      const settled = frac < 0.002;
+      const imgStateKey = settled
+        ? `settled:${fromIdx}`
+        : `move:${fromIdx}:${toIdx}:${frac.toFixed(3)}`;
+
+      if (imgStateKey !== lastImgStateKey) {
+        lastImgStateKey = imgStateKey;
+        const midpointBlur = reducedMotion
+          ? 0
+          : Math.sin(frac * Math.PI) * imageBlur;
+
+        for (let i = 0; i < total; i++) {
+          const img = imgLayerRefs.current[i];
+          if (!img) continue;
+
+          if (settled) {
+            if (i === fromIdx) {
+              img.style.opacity = '1';
+              img.style.filter = '';
+              img.style.transform = 'scale(1)';
+              img.style.zIndex = '2';
+            } else {
+              img.style.opacity = '0';
+              img.style.filter = '';
+              img.style.transform = 'scale(1.03)';
+              img.style.zIndex = '0';
+            }
+          } else if (i === fromIdx) {
+            img.style.opacity = (1 - frac).toFixed(4);
+            img.style.filter = midpointBlur > 0.1 ? `blur(${midpointBlur.toFixed(2)}px)` : '';
+            img.style.transform = `scale(${(1 + frac * 0.035).toFixed(4)})`;
+            img.style.zIndex = '1';
+          } else if (i === toIdx) {
+            img.style.opacity = frac.toFixed(4);
+            img.style.filter = midpointBlur > 0.1 ? `blur(${midpointBlur.toFixed(2)}px)` : '';
+            img.style.transform = `scale(${(1.035 - frac * 0.035).toFixed(4)})`;
+            img.style.zIndex = '2';
+          } else {
+            img.style.opacity = '0';
+            img.style.filter = '';
+            img.style.zIndex = '0';
+          }
+        }
+      }
+
+      if (isInView) {
+        rafId = requestAnimationFrame(applyFrame);
+      }
     };
 
-    rafId = requestAnimationFrame(applyFrame);
-    return () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (!rafId && isInView) {
+        lastFrameTime = performance.now();
+        rafId = requestAnimationFrame(applyFrame);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    // Render initial settled frame immediately so layout & active card are painted before first scroll
+    applyFrame(performance.now());
+
+    const sectionEl = sectionRef.current;
+    let io: IntersectionObserver | null = null;
+    if (sectionEl && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          const visibleNow = entries.some((e) => e.isIntersecting);
+          isInView = visibleNow;
+          if (visibleNow) {
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        { rootMargin: '220px 0px' }
+      );
+      io.observe(sectionEl);
+    }
+
+    return () => {
+      io?.disconnect();
+      stopLoop();
+    };
   }, [
     total,
     autoplay,
@@ -579,26 +662,57 @@ export function ArcProjectShowcase({
     }
 
     const axis = isHorizontal ? e.clientX : e.clientY;
+    const cross = isHorizontal ? e.clientY : e.clientX;
     const st = animRef.current;
-    st.dragging = true;
+    st.dragging = !isHorizontal;
+    st.dragLock = isHorizontal ? 'pending' : 'active';
     st.pointerId = e.pointerId;
     st.dragStartAxis = axis;
+    st.dragStartCross = cross;
     st.dragStartPos = st.currentPos;
     st.lastAxis = axis;
     st.lastTime = performance.now();
     st.velocity = 0;
     st.moved = false;
-    st.autoplayElapsed = 0;
+    if (!isHorizontal) st.autoplayElapsed = 0;
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const st = animRef.current;
-    if (!st.dragging || st.pointerId !== e.pointerId) return;
+    if (st.pointerId !== e.pointerId || st.dragLock === 'none') return;
+
+    const axis = isHorizontal ? e.clientX : e.clientY;
+    const cross = isHorizontal ? e.clientY : e.clientX;
+    const deltaTotal = axis - st.dragStartAxis;
+    const deltaCross = cross - st.dragStartCross;
+
+    // On mobile horizontal arc, yield immediately to native vertical page scroll if finger moves vertically
+    if (st.dragLock === 'pending') {
+      if (Math.abs(deltaCross) > 6 && Math.abs(deltaCross) >= Math.abs(deltaTotal)) {
+        st.dragLock = 'none';
+        st.dragging = false;
+        st.pointerId = -1;
+        return;
+      }
+      if (Math.abs(deltaTotal) > 6 && Math.abs(deltaTotal) > Math.abs(deltaCross)) {
+        st.dragLock = 'active';
+        st.dragging = true;
+        st.dragStartAxis = axis;
+        st.dragStartPos = st.currentPos;
+        st.lastAxis = axis;
+        st.lastTime = performance.now();
+        st.autoplayElapsed = 0;
+        st.moved = true;
+      } else {
+        return;
+      }
+    }
+
+    if (!st.dragging) return;
 
     const now = performance.now();
-    const axis = isHorizontal ? e.clientX : e.clientY;
-    const deltaTotal = axis - st.dragStartAxis;
-    if (Math.abs(deltaTotal) > 6) st.moved = true;
+    const activeDelta = axis - st.dragStartAxis;
+    if (Math.abs(activeDelta) > 6) st.moved = true;
 
     const dt = Math.max(8, now - st.lastTime);
     const stepPx = isHorizontal ? Math.max(126, containerWidth * 0.42) : spacing;
@@ -608,19 +722,21 @@ export function ArcProjectShowcase({
     st.lastTime = now;
 
     // Dragging UP (negative deltaY) advances forward (+1); dragging LEFT (negative deltaX) advances forward (+1)
-    const nextPos = clampOrLoopTarget(st.dragStartPos - deltaTotal / stepPx);
+    const nextPos = clampOrLoopTarget(st.dragStartPos - activeDelta / stepPx);
     st.currentPos = nextPos;
     st.targetPos = nextPos;
   };
 
   const finishDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const st = animRef.current;
-    if (!st.dragging || st.pointerId !== e.pointerId) return;
+    if (st.pointerId !== e.pointerId) return;
 
+    const wasDragging = st.dragging;
     st.dragging = false;
+    st.dragLock = 'none';
     st.pointerId = -1;
 
-    if (st.moved) {
+    if (wasDragging && st.moved) {
       const stepPx = isHorizontal ? Math.max(126, containerWidth * 0.42) : spacing;
       // Apply configured 0.60 inertia projection and settle cleanly onto nearest project
       const throwDist = (st.velocity * 320 * inertia) / stepPx;
@@ -677,6 +793,7 @@ export function ArcProjectShowcase({
   return (
     <section
       id="work"
+      ref={sectionRef}
       data-chapter="dark"
       aria-label="Interactive Arc Project Showcase"
       tabIndex={0}
@@ -691,7 +808,7 @@ export function ArcProjectShowcase({
           animRef.current.focused = false;
         }
       }}
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-x-clip pt-20 pb-10 sm:pt-24 sm:pb-14 px-4 sm:px-8 md:px-12 focus:outline-none"
+      className="relative flex min-h-[100svh] md:min-h-screen w-full flex-col justify-between overflow-x-clip pt-20 pb-10 sm:pt-24 sm:pb-14 px-4 sm:px-8 md:px-12 focus:outline-none"
       style={{ backgroundColor: background }}
     >
       {/* Concise Chapter Header */}
@@ -749,7 +866,7 @@ export function ArcProjectShowcase({
               onSelectProject(activeItem.project, activeItem.href);
             }}
             aria-label={`Open ${activeItem.title} project details`}
-            className="group relative block overflow-hidden bg-[#131315] will-change-[width,height] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F5D76E]"
+            className="group relative block overflow-hidden bg-[#131315] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#F5D76E]"
             style={{
               width: `${slotMaxW}px`,
               height: `${Math.min(slotMaxH, Math.round(slotMaxW / 1.6))}px`,
@@ -776,7 +893,7 @@ export function ArcProjectShowcase({
                     ratiosRef.current[idx] = img.naturalWidth / img.naturalHeight;
                   }
                 }}
-                className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center will-change-[opacity,filter,transform]"
+                className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
                 style={{
                   opacity: idx === activeIndex ? 1 : 0,
                 }}

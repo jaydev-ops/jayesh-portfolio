@@ -97,37 +97,65 @@ export default function App() {
     applySeoMetadata({ route, project: selectedProject });
   }, [route, selectedProject]);
 
+  // Keep browser chrome (iOS Safari status/URL bar & Android theme color) synced with active chapter
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) return;
+    meta.content =
+      chapterTheme === 'red'
+        ? '#F32316'
+        : chapterTheme === 'paper'
+        ? '#F4F2ED'
+        : '#080808';
+  }, [chapterTheme]);
+
   // Adaptive navigation theme tracking across the 3 visual chapters (Red -> Dark -> Paper)
+  // rAF-throttled to avoid synchronous layout reads on every raw scroll event in WebKit & Chromium.
   useEffect(() => {
     if (route !== "main") {
       setChapterTheme("dark");
       return;
     }
 
+    let rafId = 0;
+    let lastWidth = window.innerWidth;
+
     const updateTheme = () => {
+      rafId = 0;
       const workEl = document.getElementById("work");
       const paperEl = document.getElementById("thinking-model");
       const y = window.scrollY;
       const vh = window.innerHeight;
 
-      if (paperEl && paperEl.getBoundingClientRect().top <= 110) {
-        setChapterTheme("paper");
-      } else if (
-        (workEl && workEl.getBoundingClientRect().top <= 84) ||
-        y > vh * 0.72
-      ) {
-        setChapterTheme("dark");
-      } else {
-        setChapterTheme("red");
+      const next: ChapterTheme =
+        paperEl && paperEl.getBoundingClientRect().top <= 110
+          ? "paper"
+          : (workEl && workEl.getBoundingClientRect().top <= 84) || y > vh * 0.72
+          ? "dark"
+          : "red";
+
+      setChapterTheme((prev) => (prev === next ? prev : next));
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateTheme);
       }
     };
 
+    const onResize = () => {
+      if (window.innerWidth < 768 && window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      scheduleUpdate();
+    };
+
     updateTheme();
-    window.addEventListener("scroll", updateTheme, { passive: true });
-    window.addEventListener("resize", updateTheme, { passive: true });
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateTheme);
-      window.removeEventListener("resize", updateTheme);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", onResize);
     };
   }, [route]);
 

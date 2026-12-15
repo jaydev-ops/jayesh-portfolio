@@ -101,7 +101,7 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
         <div
           className={`${
             reducedMotion ? "relative" : "relative md:sticky md:top-0 md:h-screen"
-          } w-full overflow-hidden bg-[#080808]`}
+          } w-full overflow-x-clip md:overflow-hidden bg-[#080808]`}
         >
           {/* FRONT CURTAIN (z-20): Full-Viewport Studio-Red Interactive Hero */}
           <div
@@ -110,7 +110,7 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
               reducedMotion
                 ? "relative min-h-[100svh] md:min-h-screen"
                 : "relative min-h-[100svh] md:absolute md:inset-0 md:h-screen md:min-h-[640px]"
-            } z-20 flex w-full flex-col justify-between overflow-hidden bg-[#F32316] pt-[calc(4.5rem+env(safe-area-inset-top))] sm:pt-20 text-white md:will-change-transform`}
+            } z-20 flex w-full flex-col justify-between overflow-x-clip md:overflow-hidden bg-[#F32316] pt-[calc(4.5rem+env(safe-area-inset-top))] sm:pt-20 text-white md:will-change-transform`}
             style={{
               transformOrigin: "center top",
             }}
@@ -160,7 +160,7 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
               </span>
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-[72px] bottom-[-14px] z-10 flex items-end justify-end overflow-hidden md:hidden">
+            <div className="pointer-events-none absolute inset-x-0 top-[72px] bottom-[-14px] z-10 flex items-end justify-end overflow-x-clip overflow-y-hidden md:hidden">
               <HeroCharacterWithEyes
                 reducedMotion={reducedMotion}
                 className="mr-[-14%] sm:mr-[-4%] h-[74svh] min-h-[420px] max-h-[640px] shrink-0"

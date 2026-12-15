@@ -30,14 +30,25 @@ function ReelCard({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hovered, setHovered] = useState(false);
   const [nearViewport, setNearViewport] = useState(false);
+  const [canHoverPreview, setCanHoverPreview] = useState(false);
   const videoSrc = resolveAssetUrl(reel.videoUrl);
   const posterSrc = resolveAssetUrl(reel.posterUrl);
   const isVertical = reel.aspect === '9:16';
 
+  // Only mount hover-preview <video> elements on pointer-fine hover devices (desktop).
+  // On iOS Safari / mobile touch, render the crisp JPG poster in the card to avoid allocating 4 AVFoundation decoders mid-scroll.
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sync = () => setCanHoverPreview(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
   // Defer video network preload until this card approaches the viewport (avoids loading all 4 MP4s on initial page load)
   useEffect(() => {
     const el = cardRef.current;
-    if (!el || !videoSrc) return;
+    if (!el || !videoSrc || !canHoverPreview) return;
     if (typeof IntersectionObserver === 'undefined') {
       setNearViewport(true);
       return;
@@ -53,7 +64,7 @@ function ReelCard({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [videoSrc]);
+  }, [videoSrc, canHoverPreview]);
 
   // Autoplay muted preview when hovering (desktop) and pause cleanly when leaving or opening lightbox
   useEffect(() => {
@@ -105,18 +116,28 @@ function ReelCard({
       >
         {hasVideo && videoSrc ? (
           <>
-            <video
-              ref={videoRef}
-              poster={posterSrc}
-              muted
-              loop
-              playsInline
-              disableRemotePlayback
-              preload={nearViewport ? 'metadata' : 'none'}
-              className="h-full w-full object-contain bg-black transition-transform duration-500 group-hover:scale-[1.02]"
-            >
-              {nearViewport && <source src={videoSrc} type="video/mp4" />}
-            </video>
+            {canHoverPreview ? (
+              <video
+                ref={videoRef}
+                poster={posterSrc}
+                muted
+                loop
+                playsInline
+                disableRemotePlayback
+                preload={nearViewport ? 'metadata' : 'none'}
+                className="h-full w-full object-contain bg-black transition-transform duration-500 group-hover:scale-[1.02]"
+              >
+                {nearViewport && <source src={videoSrc} type="video/mp4" />}
+              </video>
+            ) : (
+              <img
+                src={posterSrc}
+                alt={`${reel.title} — ${reel.format}`}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-contain bg-black"
+              />
+            )}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
             <div className="pointer-events-none absolute right-4 bottom-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#F5D76E] text-[#0A0A0A] transition-transform duration-300 group-hover:scale-105">
               <Play className="ml-0.5 h-4 w-4 fill-current" />
@@ -139,11 +160,11 @@ function ReelCard({
 
         {/* Top Format & Duration Metadata Bar */}
         <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between">
-          <span className="rounded-full border border-white/15 bg-black/65 px-3 py-1 font-sans text-[11.5px] font-medium tracking-[-0.01em] text-white/90 backdrop-blur-md">
+          <span className="rounded-full border border-white/15 bg-black/75 md:bg-black/65 px-3 py-1 font-sans text-[11.5px] font-medium tracking-[-0.01em] text-white/90 md:backdrop-blur-md">
             {reel.format}
           </span>
           {reel.duration && (
-            <span className="rounded-full bg-black/65 px-2.5 py-1 font-sans text-[11.5px] font-medium tabular-nums text-white/80 backdrop-blur-md">
+            <span className="rounded-full bg-black/75 md:bg-black/65 px-2.5 py-1 font-sans text-[11.5px] font-medium tabular-nums text-white/80 md:backdrop-blur-md">
               {reel.duration}
             </span>
           )}
@@ -286,7 +307,7 @@ export function MarketingReelsSection({
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-[18px] border border-white/15 bg-[#0d0d0f] p-4 sm:p-5"
+              className="relative flex max-h-[90svh] w-full max-w-4xl flex-col overflow-hidden rounded-[18px] border border-white/15 bg-[#0d0d0f] p-4 sm:p-5"
             >
               <div className="mb-3 flex items-center justify-between gap-4">
                 <div>
@@ -332,7 +353,7 @@ export function MarketingReelsSection({
                   muted={muted}
                   playsInline
                   preload="auto"
-                  className="max-h-[74dvh] w-auto max-w-full object-contain"
+                  className="max-h-[74svh] w-auto max-w-full object-contain"
                 >
                   <source
                     src={resolveAssetUrl(activeReel.videoUrl)}

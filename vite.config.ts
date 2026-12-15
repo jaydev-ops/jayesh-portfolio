@@ -52,6 +52,8 @@ export default defineConfig({
     },
   },
   build: {
+    target: ['es2020', 'chrome96', 'safari15.4', 'firefox96'],
+    cssTarget: ['chrome96', 'safari15.4'],
     rollupOptions: {
       output: {
         manualChunks: {

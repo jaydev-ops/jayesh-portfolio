@@ -193,8 +193,10 @@ export function TextReveal3D({
         const absDeg = Math.abs(effectiveDeg);
 
         if (absDeg >= 89) {
-          itemEl.style.opacity = '0';
-          itemEl.style.visibility = 'hidden';
+          if (itemEl.style.visibility !== 'hidden') {
+            itemEl.style.opacity = '0';
+            itemEl.style.visibility = 'hidden';
+          }
           continue;
         }
 
@@ -299,10 +301,21 @@ export function TextReveal3D({
     stage.addEventListener('pointermove', onPointerMove, { passive: true });
     stage.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
+    let lastWinWidth = window.innerWidth;
+    let resizeTimer: number | null = null;
     const onResize = () => {
-      measureGeometry();
-      renderFrame();
-      ScrollTrigger.refresh();
+      // Ignore mobile Safari address-bar height-only resizes so ScrollTrigger never jumps mid-scroll
+      if ((window.innerWidth < 768 || st.isCoarsePointer) && window.innerWidth === lastWinWidth) {
+        return;
+      }
+      lastWinWidth = window.innerWidth;
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        resizeTimer = null;
+        measureGeometry();
+        renderFrame();
+        ScrollTrigger.refresh();
+      }, 120);
     };
     window.addEventListener('resize', onResize, { passive: true });
 
@@ -346,6 +359,7 @@ export function TextReveal3D({
     return () => {
       cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
+      if (resizeTimer !== null) window.clearTimeout(resizeTimer);
       stage.removeEventListener('pointermove', onPointerMove);
       stage.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('resize', onResize);
@@ -523,7 +537,7 @@ export function TextReveal3D({
       aria-label={items.join(' ')}
       className="relative w-full bg-[#080808]"
       style={{
-        height: manualProgress ? '100vh' : `${scrollDistance * 100}vh`,
+        height: manualProgress ? '100svh' : `${scrollDistance * 100}svh`,
       }}
     >
       <h2 className="sr-only">{items.join(' ')}</h2>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" fill="none">
+  <rect width="1200" height="720" fill="#0D0F12"/>
+  <text x="64" y="78" font-family="Kanit, sans-serif" font-size="15" font-weight="600" letter-spacing="4" fill="#F59E0B">APPLENOTES RUST · HARDWARE BENCHMARK (GALAXY TAB S6 LITE SM-P613)</text>
+  <text x="64" y="128" font-family="Kanit, sans-serif" font-size="40" font-weight="800" fill="#F1F5F9">~300× UI-Thread Ink Commit Latency Reduction</text>
+  <text x="64" y="160" font-family="Kanit, sans-serif" font-size="16" font-weight="300" fill="#94A3B8">Measured via InkPerf.kt (Window.FrameMetrics) + scripts/ink-bench.sh · 30 pre-fill + 20 stylus strokes</text>
+
+  <!-- Metric Cards -->
+  <rect x="64" y="196" width="336" height="190" rx="24" fill="#14171D" stroke="#F59E0B" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="92" y="238" font-family="Kanit, sans-serif" font-size="13" font-weight="600" letter-spacing="2.5" fill="#FBBF24">COMMIT MAIN (P50)</text>
+  <text x="92" y="306" font-family="Kanit, sans-serif" font-size="56" font-weight="900" fill="#FFFFFF">0.95 ms</text>
+  <text x="92" y="344" font-family="Kanit, sans-serif" font-size="15" font-weight="400" fill="#94A3B8">Down from 295.19 ms baseline</text>
+  <text x="92" y="368" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#64748B">Max dropped 633.51 ms → 4.41 ms</text>
+
+  <rect x="432" y="196" width="336" height="190" rx="24" fill="#14171D" stroke="#34D399" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="460" y="238" font-family="Kanit, sans-serif" font-size="13" font-weight="600" letter-spacing="2.5" fill="#34D399">DROPPED FRAMES (&gt;16.7 MS)</text>
+  <text x="460" y="306" font-family="Kanit, sans-serif" font-size="56" font-weight="900" fill="#FFFFFF">0 / 245</text>
+  <text x="460" y="344" font-family="Kanit, sans-serif" font-size="15" font-weight="400" fill="#94A3B8">Down from 19 / 30 frames &gt;33 ms</text>
+  <text x="460" y="368" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#64748B">Frame p50: 684.22 ms → 12.08 ms</text>
+
+  <rect x="800" y="196" width="336" height="190" rx="24" fill="#14171D" stroke="#60A5FA" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="828" y="238" font-family="Kanit, sans-serif" font-size="13" font-weight="600" letter-spacing="2.5" fill="#60A5FA">LIVE PEN-DOWN STROKES</text>
+  <text x="828" y="306" font-family="Kanit, sans-serif" font-size="56" font-weight="900" fill="#FFFFFF">20 / 20</text>
+  <text x="828" y="344" font-family="Kanit, sans-serif" font-size="15" font-weight="400" fill="#94A3B8">Up from 1 / 20 strokes baseline</text>
+  <text x="828" y="368" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#64748B">Verified on SM-P613 (Android 16)</text>
+
+  <!-- Bar comparison -->
+  <rect x="64" y="420" width="1072" height="236" rx="24" fill="#14171D" stroke="#D7E2EA" stroke-opacity="0.18"/>
+  <text x="96" y="464" font-family="Kanit, sans-serif" font-size="16" font-weight="600" letter-spacing="2" fill="#D7E2EA">FRAME TOTAL_DURATION COMPARISON (P50)</text>
+
+  <text x="96" y="514" font-family="Kanit, sans-serif" font-size="15" font-weight="500" fill="#94A3B8">Baseline (bb491a8 · sync JNI + FTS rebuild)</text>
+  <rect x="96" y="526" width="900" height="26" rx="13" fill="#EF4444" fill-opacity="0.75"/>
+  <text x="1012" y="545" font-family="Kanit, sans-serif" font-size="15" font-weight="700" fill="#FCA5A5">684.22 ms</text>
+
+  <text x="96" y="588" font-family="Kanit, sans-serif" font-size="15" font-weight="500" fill="#E2E8F0">Optimized (7fbde4d · EditAck + bitmap bake + document-only SQLite write)</text>
+  <rect x="96" y="600" width="22" height="26" rx="11" fill="#34D399"/>
+  <text x="134" y="619" font-family="Kanit, sans-serif" font-size="15" font-weight="700" fill="#34D399">12.08 ms (60 FPS budget: 16.67 ms)</text>
+</svg>

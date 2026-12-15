@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --font-hero: "Manrope", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-editorial: "Archivo Black", "Archivo", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-chapter-red: #f32316;
+  --color-chapter-dark: #080808;
+  --color-chapter-paper: #f4f2ed;
+  --color-ink: #111111;
+  --color-ink-muted: #5a5751;
+  --color-accent-red: #e5533c;
+  --color-accent-blue: #83c5f2;
+  --color-accent-yellow: #f2d25b;
+}
+
+@layer base {
+  html {
+    background-color: #080808;
+    color: #f4f4f2;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #080808;
+    color: #f4f4f2;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: #f32316;
+    color: #ffffff;
+  }
+}
+
+/* Chapter 01 — Cinematic Studio Display (Manrope 600–700, 0.84 leading, -0.075em) */
+.chapter1-headline {
+  font-family: var(--font-hero);
+  font-weight: 600;
+  font-size: clamp(48px, 9vw, 124px);
+  line-height: 0.84;
+  letter-spacing: -0.075em;
+}
+
+@media (max-width: 640px) {
+  .chapter1-headline {
+    font-size: clamp(36px, 11vw, 62px);
+    line-height: 0.92;
+  }
+}
+
+@media (max-height: 620px) and (max-width: 640px) {
+  .chapter1-headline {
+    font-size: clamp(32px, 9.6vw, 44px);
+    line-height: 0.92;
+  }
+}
+
+/* Chapter 03 — Architectural Editorial Display (Archivo Black, 0.9 leading, -0.055em) */
+.chapter3-headline {
+  font-family: var(--font-editorial);
+  font-weight: 900;
+  font-size: clamp(34px, 5vw, 72px);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  text-transform: uppercase;
+}
+
+/* Chapter 03 Crisp B&W Photography warming to colour on hover */
+.editorial-bw-img {
+  filter: grayscale(100%) contrast(1.08);
+  transition:
+    filter 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .editorial-bw-img {
+  filter: grayscale(0%) contrast(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .editorial-bw-img {
+    transition: none;
+  }
+}

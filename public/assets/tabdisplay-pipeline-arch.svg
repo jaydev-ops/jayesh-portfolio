@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F1115"/>
+      <stop offset="100%" stop-color="#090A0C"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <g stroke="#D7E2EA" stroke-opacity="0.06">
+    <line x1="0" y1="120" x2="1200" y2="120"/><line x1="0" y1="240" x2="1200" y2="240"/>
+    <line x1="0" y1="360" x2="1200" y2="360"/><line x1="0" y1="480" x2="1200" y2="480"/>
+    <line x1="0" y1="600" x2="1200" y2="600"/>
+  </g>
+  <text x="64" y="84" font-family="Kanit, sans-serif" font-size="16" font-weight="500" letter-spacing="4" fill="#38BDF8">TABDISPLAY · SYSTEMS PIPELINE ARCHITECTURE</text>
+  <text x="64" y="132" font-family="Kanit, sans-serif" font-size="40" font-weight="800" fill="#E6EEF4">macOS Virtual Display → Android Low-Latency Stream</text>
+
+  <!-- macOS Box -->
+  <rect x="64" y="176" width="490" height="450" rx="28" fill="#141820" stroke="#D7E2EA" stroke-opacity="0.22" stroke-width="1.5"/>
+  <text x="96" y="220" font-family="Kanit, sans-serif" font-size="14" font-weight="600" letter-spacing="3" fill="#BBCCD7">MACOS HOST (SWIFT + OBJ-C)</text>
+
+  <rect x="96" y="244" width="426" height="74" rx="16" fill="#0C0E13" stroke="#38BDF8" stroke-opacity="0.45"/>
+  <text x="120" y="275" font-family="Kanit, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">CoreGraphicsPrivate · CGVirtualDisplay</text>
+  <text x="120" y="300" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#94A3B8">Dynamic Obj-C runtime bridge · TabDisplay-Virtual + CVDisplayLink tick</text>
+
+  <rect x="96" y="338" width="426" height="74" rx="16" fill="#0C0E13" stroke="#D7E2EA" stroke-opacity="0.2"/>
+  <text x="120" y="369" font-family="Kanit, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">ScreenCaptureKit · 60 FPS NV12</text>
+  <text x="120" y="394" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#94A3B8">queueDepth = 2 · dynamic 0.75x / 1.0x ABR resolution scaling</text>
+
+  <rect x="96" y="432" width="426" height="74" rx="16" fill="#0C0E13" stroke="#D7E2EA" stroke-opacity="0.2"/>
+  <text x="120" y="463" font-family="Kanit, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">VideoToolbox · Zero-B-Frame H.264</text>
+  <text x="120" y="488" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#94A3B8">RealTime=true · AVCC → Annex B NAL + SPS/PPS · 1.5–5 Mbps ABR</text>
+
+  <rect x="96" y="526" width="426" height="72" rx="16" fill="#0C0E13" stroke="#818CF8" stroke-opacity="0.45"/>
+  <text x="120" y="556" font-family="Kanit, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">EventInjector · CGEvent Synthesis</text>
+  <text x="120" y="580" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#94A3B8">Normalized tablet touch &amp; 2-finger scroll → virtual display bounds</text>
+
+  <!-- Transport Arrows -->
+  <rect x="574" y="276" width="152" height="106" rx="18" fill="#171C26" stroke="url(#cyan)" stroke-width="1.5"/>
+  <text x="650" y="310" text-anchor="middle" font-family="Kanit, sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#38BDF8">VIDEO :6002</text>
+  <text x="650" y="336" text-anchor="middle" font-family="Kanit, sans-serif" font-size="14" font-weight="500" fill="#FFFFFF">Wi-Fi UDP+ARQ</text>
+  <text x="650" y="358" text-anchor="middle" font-family="Kanit, sans-serif" font-size="12" font-weight="300" fill="#94A3B8">USB ADB Reverse</text>
+
+  <rect x="574" y="424" width="152" height="106" rx="18" fill="#171C26" stroke="#818CF8" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text x="650" y="458" text-anchor="middle" font-family="Kanit, sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#A5B4FC">CONTROL :5001</text>
+  <text x="650" y="484" text-anchor="middle" font-family="Kanit, sans-serif" font-size="14" font-weight="500" fill="#FFFFFF">Protobuf v3</text>
+  <text x="650" y="506" text-anchor="middle" font-family="Kanit, sans-serif" font-size="12" font-weight="300" fill="#94A3B8">TCP_NODELAY</text>
+
+  <!-- Android Box -->
+  <rect x="746" y="176" width="390" height="450" rx="28" fill="#141820" stroke="#D7E2EA" stroke-opacity="0.22" stroke-width="1.5"/>
+  <text x="778" y="220" font-family="Kanit, sans-serif" font-size="14" font-weight="600" letter-spacing="3" fill="#BBCCD7">ANDROID CLIENT (KOTLIN)</text>
+
+  <rect x="778" y="244" width="326" height="86" rx="16" fill="#0C0E13" stroke="#D7E2EA" stroke-opacity="0.2"/>
+  <text x="802" y="278" font-family="Kanit, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">ClientNetwork · ARQ Reassembler</text>
+  <text x="802" y="304" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#94A3B8">1200B MTU chunks · 0xFD NACKs · telemetry</text>
+
+  <rect x="778" y="352" width="326" height="86" rx="16" fill="#0C0E13" stroke="#38BDF8" stroke-opacity="0.45"/>
+  <text x="802" y="386" font-family="Kanit, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">HardwareDecoder · MediaCodec</text>
+  <text x="802" y="412" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#94A3B8">KEY_LOW_LATENCY · latest-frame-wins drain</text>
+
+  <rect x="778" y="460" width="326" height="138" rx="16" fill="#0C0E13" stroke="#D7E2EA" stroke-opacity="0.2"/>
+  <text x="802" y="494" font-family="Kanit, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">OpenGL ES 2.0 + TouchForwarder</text>
+  <text x="802" y="522" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#94A3B8">GL_TEXTURE_EXTERNAL_OES zero-copy surface</text>
+  <text x="802" y="546" font-family="Kanit, sans-serif" font-size="13" font-weight="300" fill="#94A3B8">Aspect-preserving viewport + 2-finger scroll</text>
+  <text x="802" y="574" font-family="Kanit, sans-serif" font-size="12" font-weight="500" fill="#38BDF8">Target: Samsung Galaxy Tab S6 Lite</text>
+</svg>

@@ -299,9 +299,9 @@ export function ArcProjectShowcase({
 
       // 1. Update curved typography geometry for every title
       const angleStepRad = isHorizontal
-        ? Math.max(0.11, curve * 0.44)
+        ? Math.max(0.14, curve * 0.56)
         : Math.max(0.08, curve * 0.44);
-      const horizStepPx = Math.max(250, Math.min(310, containerWidth * 0.74));
+      const horizStepPx = Math.max(175, Math.min(220, containerWidth * 0.52));
       const vertStepPx = containerWidth >= 1024 ? Math.max(spacing, 96) : spacing;
       const stepPx = isHorizontal ? horizStepPx : vertStepPx;
       const arcRadius = stepPx / angleStepRad;
@@ -518,7 +518,7 @@ export function ArcProjectShowcase({
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
           e.preventDefault();
           const deltaPx = e.deltaX * modeScale;
-          const horizStepPx = Math.max(230, Math.min(280, containerWidth * 0.68));
+          const horizStepPx = Math.max(175, Math.min(220, containerWidth * 0.52));
           st.targetPos = clampOrLoopTarget(
             st.targetPos + deltaPx / (horizStepPx * 1.35)
           );
@@ -669,6 +669,9 @@ export function ArcProjectShowcase({
     ? Math.max(220, Math.min(360, Math.round(viewportHeight * 0.42)))
     : Math.max(460, Math.min(620, Math.round(viewportHeight * 0.68)));
   const desktopFontSize = containerWidth >= 1180 ? Math.max(fontSize, 38) : containerWidth >= 900 ? Math.max(fontSize, 34) : fontSize;
+  const mobileTitleMaxWidth = Math.round(
+    Math.max(175, Math.min(220, containerWidth * 0.52)) - 26
+  );
   const responsiveGap = Math.round(Math.max(40, Math.min(gap, containerWidth * 0.048)));
 
   return (
@@ -791,7 +794,7 @@ export function ArcProjectShowcase({
           onPointerCancel={finishDrag}
           className={`relative select-none ${
             isHorizontal
-              ? 'h-[145px] w-full overflow-hidden touch-pan-y'
+              ? 'h-[185px] w-full overflow-hidden touch-pan-y'
               : 'h-[560px] lg:h-[620px] flex-1 max-w-[500px] min-w-[300px] overflow-visible'
           }`}
           style={
@@ -842,7 +845,7 @@ export function ArcProjectShowcase({
                   onClick={() => handleTitleClick(idx)}
                   className={`pointer-events-none absolute border-0 bg-transparent p-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F5D76E] will-change-transform ${
                     isHorizontal
-                      ? 'left-1/2 top-[44%] text-center'
+                      ? 'left-1/2 top-[42%] text-center'
                       : 'left-8 top-1/2 text-left'
                   }`}
                   style={{
@@ -861,11 +864,16 @@ export function ArcProjectShowcase({
                     onMouseLeave={() => {
                       animRef.current.hovered = false;
                     }}
-                    className="inline-block cursor-pointer whitespace-nowrap font-hero tracking-[-0.03em] leading-[1.1]"
+                    className={`inline-block cursor-pointer font-hero tracking-[-0.03em] leading-[1.1] ${
+                      isHorizontal
+                        ? 'whitespace-normal text-center text-balance'
+                        : 'whitespace-nowrap'
+                    }`}
                     style={{
                       fontSize: isHorizontal
-                        ? `${Math.round(fontSize * 0.76)}px`
+                        ? `${Math.round(fontSize * 0.88)}px`
                         : `${desktopFontSize}px`,
+                      maxWidth: isHorizontal ? `${mobileTitleMaxWidth}px` : undefined,
                       fontWeight,
                       color: isCurrent ? activeColor : textColor,
                     }}
@@ -884,7 +892,9 @@ export function ArcProjectShowcase({
                       onMouseLeave={() => {
                         animRef.current.hovered = false;
                       }}
-                      className="mt-1.5 block w-fit cursor-pointer whitespace-nowrap font-sans text-[14.5px] font-medium tracking-[-0.01em]"
+                      className={`mt-1.5 block w-fit cursor-pointer whitespace-nowrap font-sans text-[14.5px] font-medium tracking-[-0.01em] ${
+                        isHorizontal ? 'mx-auto' : ''
+                      }`}
                       style={{
                         color: '#8e8e93',
                         opacity: isCurrent ? 1 : 0,

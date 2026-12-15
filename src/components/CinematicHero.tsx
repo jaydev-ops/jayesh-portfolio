@@ -1,10 +1,5 @@
 import { useEffect, useRef } from "react";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "motion/react";
+import { useReducedMotion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown } from "lucide-react";
@@ -29,30 +24,6 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
   const headlineScrollRef = useRef<HTMLDivElement>(null);
   const panelsScrollRef = useRef<HTMLDivElement>(null);
   const manifestoRevealRef = useRef<HTMLDivElement>(null);
-
-  // Restrained pointer parallax (±10px X, ±8px Y max; disabled on touch & reduced motion)
-  const rawPx = useMotionValue(0);
-  const rawPy = useMotionValue(0);
-  const subjectX = useSpring(rawPx, { stiffness: 95, damping: 24, mass: 0.7 });
-  const subjectY = useSpring(rawPy, { stiffness: 95, damping: 24, mass: 0.7 });
-
-  useEffect(() => {
-    if (reducedMotion || window.matchMedia("(pointer: coarse)").matches) {
-      rawPx.set(0);
-      rawPy.set(0);
-      return;
-    }
-
-    const onMove = (e: MouseEvent) => {
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      rawPx.set(nx * 10);
-      rawPy.set(ny * 8);
-    };
-
-    window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
-  }, [reducedMotion, rawPx, rawPy]);
 
   // GSAP ScrollTrigger scrubbed transition: Red Hero -> Dark Manifesto (#080808)
   // Scoped strictly to md+ (>= 768px) via gsap.matchMedia so iOS/Android mobile scrolls natively at 60/120fps
@@ -139,25 +110,22 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
               reducedMotion
                 ? "relative min-h-[100svh] md:min-h-screen"
                 : "relative min-h-[100svh] md:absolute md:inset-0 md:h-screen md:min-h-[640px]"
-            } z-20 flex w-full flex-col justify-between overflow-hidden bg-[#F32316] pt-[calc(4.5rem+env(safe-area-inset-top))] sm:pt-20 text-white will-change-transform`}
+            } z-20 flex w-full flex-col justify-between overflow-hidden bg-[#F32316] pt-[calc(4.5rem+env(safe-area-inset-top))] sm:pt-20 text-white md:will-change-transform`}
             style={{
               transformOrigin: "center top",
             }}
           >
-            {/* Dominant Right-Aligned Transparent Cutout Subject on md+ (eye tracking + click to blink) */}
+            {/* Dominant Right-Aligned Transparent Cutout Subject on md+ (stationary body; eye tracking + click to blink) */}
             <div
               ref={subjectScrollRef}
-              className="pointer-events-none hidden md:flex absolute inset-0 z-10 items-end justify-end pr-[3%] lg:pr-[6%] xl:pr-[8%] pt-14 will-change-transform"
+              className="pointer-events-none hidden md:flex absolute inset-0 z-10 items-end justify-end pr-[3%] lg:pr-[6%] xl:pr-[8%] pt-14 md:will-change-transform"
             >
-              <motion.div
-                style={reducedMotion ? undefined : { x: subjectX, y: subjectY }}
-                className="relative flex h-[76vh] lg:h-[86vh] max-h-[820px] items-end justify-end"
-              >
+              <div className="relative flex h-[76vh] lg:h-[86vh] max-h-[820px] items-end justify-end">
                 <HeroCharacterWithEyes
                   reducedMotion={reducedMotion}
                   className="h-full"
                 />
-              </motion.div>
+              </div>
             </div>
 
             {/* Middle Edge Metadata Row */}
@@ -201,7 +169,7 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
 
             {/* Bottom Hero Row */}
             <div className="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1440px] flex-col lg:flex-row lg:items-end justify-between gap-3.5 sm:gap-5 lg:gap-6 px-5 sm:px-8 md:px-10 pb-[calc(1.15rem+env(safe-area-inset-bottom))] sm:pb-8 md:pb-10">
-              <div ref={headlineScrollRef} className="will-change-transform">
+              <div ref={headlineScrollRef} className="md:will-change-transform">
                 <h1 className="chapter1-headline text-white select-none">
                   <SplitText
                     lines={[IDENTITY.heroLine1, IDENTITY.heroLine2]}
@@ -234,7 +202,7 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
 
               <div
                 ref={panelsScrollRef}
-                className="pointer-events-auto grid grid-cols-2 gap-2.5 sm:gap-3.5 w-full sm:w-fit will-change-transform"
+                className="pointer-events-auto grid grid-cols-2 gap-2.5 sm:gap-3.5 w-full sm:w-fit md:will-change-transform"
               >
                 {HERO_PANELS.map((panel) => (
                   <div
@@ -268,7 +236,7 @@ export function CinematicHero({ onJumpToWork }: CinematicHeroProps) {
           >
             <div
               ref={manifestoRevealRef}
-              className="mx-auto flex max-w-4xl flex-col items-center will-change-transform"
+              className="mx-auto flex max-w-4xl flex-col items-center md:will-change-transform"
             >
               <p className="font-sans text-[12.5px] font-semibold uppercase tracking-[0.05em] text-[#a1a1a6]">
                 02 / Things I&apos;ve actually built
